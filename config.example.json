@@ -1,0 +1,21 @@
+{
+  "twitch": {
+    "channel": "desktoppilotsociety",
+    "client_id": "",
+    "client_secret": "",
+    "access_token": "",
+    "refresh_token": "",
+    "expires_at": 0,
+    "username": ""
+  },
+  "webhook": {
+    "enable_streamlabs": false,
+    "enable_streamelements": false
+  },
+  "behavior": {
+    "bits_per_severity": 100,
+    "debug_mode": true,
+    "enabled": false,
+    "persistence_file": "severity_state.json"
+  }
+}

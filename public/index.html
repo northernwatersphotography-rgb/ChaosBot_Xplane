@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101a27" />
+    <title>SkykingBot | X-Plane 12</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true">SKY</div>
+        <div>
+          <p class="eyebrow">X-PLANE 12 EVENT CONTROLLER</p>
+          <h1>SkykingBot</h1>
+        </div>
+        <span class="service-badge"
+          ><span class="status-dot"></span> LOCAL SERVICE</span
+        >
+      </header>
+
+      <section id="setup" class="panel setup-panel" hidden>
+        <p class="eyebrow">FIRST-TIME SETUP</p>
+        <h2>Connect your Twitch bot</h2>
+        <p class="muted">
+          Create a Twitch application, then authorize the bot account through
+          Twitch. SkykingBot requests chat read/write permission; your password
+          is never requested.
+        </p>
+        <p class="muted">
+          In the Twitch Developer Console, set the OAuth Redirect URL to
+          <code>http://127.0.0.1:3000/auth/twitch/callback</code> and choose
+          confidential application type.
+        </p>
+        <form id="setup-form">
+          <label
+            >Twitch application Client ID<input
+              name="clientId"
+              autocomplete="off"
+              required
+          /></label>
+          <label
+            >Twitch application Client Secret<input
+              name="clientSecret"
+              type="password"
+              autocomplete="new-password"
+              required
+          /></label>
+          <label
+            >Channel to monitor<input
+              name="channel"
+              value="desktoppilotsociety"
+              required
+          /></label>
+          <button class="primary-button" type="submit">Save app settings</button>
+          <p id="setup-error" class="error" role="alert"></p>
+        </form>
+        <a id="authorize-twitch" class="primary-button" href="/auth/twitch" hidden>
+          Authorize with Twitch
+        </a>
+        <p id="authorization-status" class="muted" role="status" aria-live="polite">
+          Twitch tokens are refreshed automatically. If Twitch revokes access,
+          reconnect your account here.
+        </p>
+      </section>
+
+      <section id="dashboard" hidden>
+        <section class="panel control-panel">
+          <div class="control-copy">
+            <p class="eyebrow">BOT CONTROL</p>
+            <h2 id="state-title">Bot is off</h2>
+            <p id="channel-label" class="muted">Channel: —</p>
+          </div>
+          <label
+            id="activation-switch"
+            class="switch"
+            aria-label="Activate or deactivate the bot"
+          >
+            <input
+              id="activation"
+              type="range"
+              min="0"
+              max="1"
+              step="1"
+              value="0"
+            />
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span id="switch-label" class="switch-label">OFF</span>
+          </label>
+        </section>
+
+        <section
+          class="status-grid"
+          aria-label="Connection and severity status"
+        >
+          <article class="panel metric">
+            <span class="metric-label">TWITCH</span
+            ><strong id="twitch-status">—</strong
+            ><span id="twitch-detail" class="muted">Connection status</span>
+            <span id="twitch-token-note" class="muted"
+              >Twitch may require reauthorization if access expires or is revoked.</span
+            >
+          </article>
+          <article class="panel metric">
+            <span class="metric-label">X-PLANE RECEIVER</span
+            ><strong id="xplane-status">—</strong
+            ><span id="xplane-detail" class="muted"
+              >FlyWithLua panel status</span
+            >
+          </article>
+          <article class="panel metric">
+            <span class="metric-label">FAILURE SEVERITY</span
+            ><strong id="severity">0</strong
+            ><span class="muted">Current level</span>
+          </article>
+        </section>
+
+        <section class="panel activity-panel">
+          <div class="activity-heading">
+            <div>
+              <p class="eyebrow">LIVE ACTIVITY</p>
+              <h2>Events and actions</h2>
+            </div>
+            <button id="repair" class="secondary-button" type="button">
+              Repair 2 levels
+            </button>
+          </div>
+          <ol id="events" class="event-list">
+            <li class="empty">Waiting for activity…</li>
+          </ol>
+        </section>
+        <p id="dashboard-error" class="error" role="alert"></p>
+        <a
+          id="reauthorize-twitch"
+          class="secondary-button"
+          href="/auth/twitch"
+          hidden
+          >Reconnect Twitch authorization</a
+        >
+      </section>
+      <p class="compatibility-note">
+        X-Plane 12 only. Designed for the Zibo 737 and LevelUP 737 using
+        X-Plane's standard failure datarefs; verify effects with your aircraft
+        version. Not compatible with Microsoft Flight Simulator 2020 or 2024.
+      </p>
+      <footer>
+        Dashboard is available on this computer only. Keep your Twitch token
+        private. SkykingBot is GPL-3.0-only and comes without warranty.
+        <a
+          href="https://www.gnu.org/licenses/gpl-3.0.html"
+          target="_blank"
+          rel="noreferrer"
+          >View license</a
+        >.
+      </footer>
+
+      <section
+        id="error-dialog"
+          class="error-overlay"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="error-title"
+          aria-describedby="error-description"
+          hidden
+        >
+          <div class="error-card">
+          <p class="eyebrow">SKYKINGBOT NEEDS ATTENTION</p>
+          <h2 id="error-title">Correct the active error to continue</h2>
+          <p id="error-description" class="muted">
+            This window stays open until the underlying issue is corrected.
+          </p>
+          <ul id="error-list" class="error-list"></ul>
+          <div class="error-actions">
+            <button id="copy-log" class="secondary-button" type="button">
+              Copy log.txt
+            </button>
+            <a id="error-authorize-twitch" class="secondary-button" href="/auth/twitch" hidden>
+              Reconnect Twitch
+            </a>
+            <button id="close-error" class="primary-button" type="button" hidden>
+              Close
+            </button>
+            <span id="copy-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
