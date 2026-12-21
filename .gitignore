@@ -5,4 +5,3 @@ log.txt
 severity_state.json
 .env
 ChaosBot.lua
-*.lua
