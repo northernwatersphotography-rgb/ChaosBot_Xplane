@@ -346,6 +346,19 @@ footer a {
   color: var(--text);
   overflow-wrap: anywhere;
 }
+.setup-steps {
+  margin-top: 18px;
+}
+.setup-steps h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.setup-steps p {
+  margin: 0;
+}
+.setup-steps a {
+  color: var(--accent);
+}
 .setup-panel form {
   display: grid;
   gap: 14px;

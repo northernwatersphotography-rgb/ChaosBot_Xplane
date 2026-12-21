@@ -217,7 +217,8 @@ document
   .querySelector("#setup-form")
   .addEventListener("submit", async (event) => {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const errorLabel = document.querySelector("#setup-error");
     try {
       render(
@@ -231,7 +232,7 @@ document
         }),
       );
       errorLabel.textContent = "App settings saved on this computer.";
-      event.currentTarget.elements.clientSecret.value = "";
+      formElement.elements.clientSecret.value = "";
     } catch (error) {
       errorLabel.textContent = error.message;
     }

@@ -19,13 +19,17 @@ SkykingBot is released under GNU GPL version 3 only. See [LICENSE](LICENSE) or t
 
 During installation, select the X-Plane **FlyWithLua Scripts** folder, normally `X-Plane 12\Resources\plugins\FlyWithLua\Scripts`. The installer places `SkykingBot.lua` there. FlyWithLua with floating-window support must already be installed. If X-Plane is under a protected folder such as `Program Files`, the installer may request permission to write the Lua file.
 
-## Connect Twitch
+## First-time setup
 
-The installer starts SkykingBot and opens its local dashboard. Create a Twitch application in the [Twitch Developer Console](https://dev.twitch.tv/console/apps) and register `http://127.0.0.1:3000/auth/twitch/callback` as its OAuth Redirect URL. Choose a confidential application, then enter its Client ID and Client Secret and the channel to monitor. These app credentials and tokens are stored in the local `config.json`; keep it private. Select **Authorize with Twitch** and sign in to the bot account. SkykingBot requests `chat:read` and `chat:edit`; Twitch displays the permission prompt before granting access. No Twitch password is collected by SkykingBot.
+The installer starts SkykingBot and opens its local dashboard. Twitch and X-Plane use separate connections:
 
-Twitch access tokens expire. SkykingBot validates and refreshes them automatically using the refresh token. Twitch may revoke authorization or require a new consent grant; if that happens, the dashboard reports the issue and asks you to authorize again. Keep the bot account's permissions current and reconnect when prompted. Use the dashboard or in-simulator switch to activate or deactivate the bot.
+1. **Connect Twitch.** Create an application in the [Twitch Developer Console](https://dev.twitch.tv/console/apps). Set its OAuth Redirect URL to `http://127.0.0.1:3000/auth/twitch/callback` and choose confidential application type. Enter its Client ID and Client Secret, plus the channel to monitor, in the dashboard; select **Save app settings**.
+2. **Authorize the bot account.** Select **Open Twitch and authorize bot account**. Sign in to the Twitch account SkykingBot should use and approve the requested `chat:read` and `chat:edit` permissions. These allow the bot to read chat/events and send chat replies; the account must be a moderator or broadcaster to use `!repair`. Twitch returns authorization to the running app automatically. **Do not copy or paste an OAuth code or token**; no code-entry step is required. SkykingBot stores app credentials and tokens in local `config.json`; keep it private. Your Twitch password is never collected.
+3. **Connect X-Plane 12.** The installer places `SkykingBot.lua` in the FlyWithLua Scripts folder you selected. Start X-Plane 12 with FlyWithLua installed, then wait for the dashboard to show the FlyWithLua panel as connected. X-Plane does not require Twitch OAuth or a separate simulator authorization code. Activate the bot only after Twitch is connected and the simulator panel is detected.
 
-The FlyWithLua panel communicates with the dashboard at `http://127.0.0.1:3000`. If it reports that the dashboard is unavailable, make sure SkykingBot is running. Use the FlyWithLua **SkykingBot: show/hide panel** macro or bind the `FlyWithLua/skykingbot/toggle_window` command to show or hide the panel. The panel applies failure and repair actions through X-Plane's standard failure datarefs.
+If Twitch asks for consent again or revokes access, use the dashboard's reconnect button. Access tokens are validated and refreshed automatically when possible. Keep SkykingBot running during authorization so Twitch can return to its local callback URL.
+
+The FlyWithLua panel communicates with the dashboard at `http://127.0.0.1:3000`. If it reports that the dashboard is unavailable, make sure SkykingBot is running and that `SkykingBot.lua` is in the selected FlyWithLua Scripts folder. Use the FlyWithLua **SkykingBot: show/hide panel** macro or bind the `FlyWithLua/skykingbot/toggle_window` command to show or hide the panel. The panel applies failure and repair actions through X-Plane's standard failure datarefs.
 
 Active issues remain visible in the dashboard until corrected. The error window then allows you to close it. Use **Copy log.txt** to copy diagnostic details for a report. The dashboard listens on this computer only.
 

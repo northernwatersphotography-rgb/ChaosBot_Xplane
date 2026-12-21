@@ -22,17 +22,26 @@
 
       <section id="setup" class="panel setup-panel" hidden>
         <p class="eyebrow">FIRST-TIME SETUP</p>
-        <h2>Connect your Twitch bot</h2>
+        <h2>Connect Twitch and X-Plane 12</h2>
         <p class="muted">
-          Create a Twitch application, then authorize the bot account through
-          Twitch. SkykingBot requests chat read/write permission; your password
-          is never requested.
+          Complete Twitch authorization below, then start X-Plane 12 with
+          FlyWithLua. Twitch authorization connects chat; FlyWithLua connects
+          the simulator. They are separate connections.
         </p>
-        <p class="muted">
-          In the Twitch Developer Console, set the OAuth Redirect URL to
-          <code>http://127.0.0.1:3000/auth/twitch/callback</code> and choose
-          confidential application type.
-        </p>
+        <div class="setup-steps">
+          <h3>1. Set up Twitch authorization</h3>
+          <p class="muted">
+            Create an application in the
+            <a
+              href="https://dev.twitch.tv/console/apps"
+              target="_blank"
+              rel="noreferrer"
+              >Twitch Developer Console</a
+            >. Set its OAuth Redirect URL to
+            <code>http://127.0.0.1:3000/auth/twitch/callback</code> and choose
+            confidential application type.
+          </p>
+        </div>
         <form id="setup-form">
           <label
             >Twitch application Client ID<input
@@ -57,11 +66,32 @@
           <p id="setup-error" class="error" role="alert"></p>
         </form>
         <a id="authorize-twitch" class="primary-button" href="/auth/twitch" hidden>
-          Authorize with Twitch
+          Open Twitch and authorize bot account
         </a>
+        <div class="setup-steps">
+          <h3>2. Approve Twitch permissions</h3>
+          <p class="muted">
+            After saving the app settings, select the button above. Sign in to
+            the Twitch account the bot should use and approve
+            <code>chat:read</code> and <code>chat:edit</code>. Twitch returns
+            authorization to this computer automatically; no OAuth code or
+            token needs to be copied or pasted. Your Twitch password is never
+            requested by SkykingBot. These permissions let the bot read chat
+            and events and send chat replies; the Twitch account must be a
+            moderator or broadcaster to use <code>!repair</code>.
+          </p>
+          <h3>3. Connect the simulator</h3>
+          <p class="muted">
+            The installer places <code>SkykingBot.lua</code> in your selected
+            FlyWithLua Scripts folder. Start X-Plane 12 with FlyWithLua
+            installed; no simulator OAuth code or separate account
+            authorization is required. Wait for the dashboard to show the
+            FlyWithLua panel as connected before activating the bot.
+          </p>
+        </div>
         <p id="authorization-status" class="muted" role="status" aria-live="polite">
           Twitch tokens are refreshed automatically. If Twitch revokes access,
-          reconnect your account here.
+          reconnect here. Keep this dashboard running during setup.
         </p>
       </section>
 
