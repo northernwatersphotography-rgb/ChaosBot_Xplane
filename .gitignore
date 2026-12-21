@@ -1,0 +1,8 @@
+node_modules/
+dist/
+config.json
+log.txt
+severity_state.json
+.env
+ChaosBot.lua
+*.lua
