@@ -3,7 +3,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const express = require("express");
-const tmi = require("tmi.js");
+const twitchChat = require("./twitch-chat-client");
 const ErrorManager = require("./error-manager");
 const { severityForEvent } = require("./event-severity");
 
@@ -429,7 +429,7 @@ function connectTwitch() {
   }
 
   twitchStatus = "Connecting";
-  const client = new tmi.Client({
+  const client = new twitchChat.Client({
     identity: {
       username: config.twitch.username,
       password: token.startsWith("oauth:") ? token : `oauth:${token}`,
@@ -478,6 +478,12 @@ function connectTwitch() {
     applyFailure(`Anonymous gift to ${recipient}`, 3);
     logger.log(
       `[Twitch] An anonymous viewer gifted a subscription to ${recipient}.`,
+    );
+  });
+  client.on("submysterygift", (channel, username, giftCount) => {
+    applyFailure(
+      `Community gifts: ${username} (${giftCount} subscriptions)`,
+      severityForEvent(giftCount),
     );
   });
   client.on("raided", (channel, username, viewers) => {

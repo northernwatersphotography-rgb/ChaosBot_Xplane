@@ -29,7 +29,7 @@ class MockTwitchClient extends EventEmitter {
 }
 
 Module._load = function (request, parent, isMain) {
-  if (request === "tmi.js") return { Client: MockTwitchClient };
+  if (request === "./twitch-chat-client") return { Client: MockTwitchClient };
   return originalLoad.call(this, request, parent, isMain);
 };
 
@@ -100,7 +100,7 @@ async function waitForStatus(predicate, child) {
 	}
 	await delay(100);
   }
-  throw new Error("Timed out waiting for SkykingBot status.");
+  throw new Error(`Timed out waiting for SkykingBot status: ${child.testStderr}`);
 }
 
 async function stopBot(child) {
