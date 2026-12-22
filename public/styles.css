@@ -67,6 +67,11 @@ body {
     11px "DM Mono",
     monospace;
 }
+.quick-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: -12px 0 16px;
+}
 .status-dot {
   display: inline-block;
   width: 7px;
