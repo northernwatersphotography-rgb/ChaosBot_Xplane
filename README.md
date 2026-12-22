@@ -1,6 +1,6 @@
 # SkykingBot for X-Plane 12
 
-SkykingBot listens for Twitch cheers, subscriptions, and gifted subscriptions. Its Windows dashboard and FlyWithLua panel show events, active errors, and failure severity. Optional donation handlers are disabled by default; remote providers need a separately configured local relay.
+SkykingBot is distributed as one Windows installer: it installs the local dashboard and bot together and places its FlyWithLua script in the X-Plane Scripts folder you select. The dashboard logs Twitch events and resulting simulated aircraft failures. Optional donation handlers are disabled by default; remote providers need a separately configured local relay.
 
 ## Compatibility
 
@@ -30,6 +30,14 @@ The installer starts SkykingBot and opens its local dashboard. Twitch and X-Plan
 If Twitch asks for consent again or revokes access, use the dashboard's reconnect button. Access tokens are validated and refreshed automatically when possible. Keep SkykingBot running during authorization so Twitch can return to its local callback URL.
 
 The FlyWithLua panel communicates with the dashboard at `http://127.0.0.1:3000`. If it reports that the dashboard is unavailable, make sure SkykingBot is running and that `SkykingBot.lua` is in the selected FlyWithLua Scripts folder. Use the FlyWithLua **SkykingBot: show/hide panel** macro or bind the `FlyWithLua/skykingbot/toggle_window` command to show or hide the panel. The panel applies failure and repair actions through X-Plane's standard failure datarefs.
+
+## Aircraft dashboard and viewer events
+
+With X-Plane 12 and FlyWithLua running, the dashboard displays live readouts for the two engine, generator, and vacuum/instrument failure datarefs used by the panel. It also shows recent viewer events, the randomly selected failure action, and the current severity. These are the standard failure datarefs SkykingBot monitors, not a complete display of every aircraft or custom-mod system.
+
+When the bot is activated, cheers, subscriptions, resubscriptions, gifted subscriptions, anonymous gifts, and incoming Twitch raids can trigger a random virtual failure. Cheers scale by `behavior.bits_per_severity` (100 bits by default); subscriptions and gifts have fixed severity; raids scale by 10 viewers per severity. As severity increases, the random failure pool progresses from vacuum/generator issues to engine and electrical failures. One event can add at most 20 severity. These effects apply only inside X-Plane; this is a flight simulation feature, not for real-world aircraft.
+
+Donation webhooks are optional and off by default. Enable `webhook.enable_streamlabs` or `webhook.enable_streamelements` in the local `config.json` to use the corresponding `/webhook/streamlabs` or `/webhook/streamelements` endpoint. Donations scale by $2 per severity. Keep webhook secrets private and use a local relay for providers that cannot reach the computer's loopback-only dashboard.
 
 Active issues remain visible in the dashboard until corrected. The error window then allows you to close it. Use **Copy log.txt** to copy diagnostic details for a report. The dashboard listens on this computer only.
 

@@ -146,11 +146,31 @@
           </article>
         </section>
 
+        <section class="panel systems-panel" aria-label="Aircraft system readouts">
+          <div class="activity-heading">
+            <div>
+              <p class="eyebrow">X-PLANE 12 TELEMETRY</p>
+              <h2>Aircraft systems</h2>
+            </div>
+            <span class="muted">Live FlyWithLua failure datarefs</span>
+          </div>
+          <div id="systems" class="systems-grid">
+            <article class="system-readout">
+              <span class="metric-label">WAITING FOR SIMULATOR</span>
+              <strong>NO DATA</strong>
+            </article>
+          </div>
+          <p class="systems-note">
+            These readouts reflect the monitored X-Plane failure datarefs, not
+            every aircraft instrument or custom-mod system.
+          </p>
+        </section>
+
         <section class="panel activity-panel">
           <div class="activity-heading">
             <div>
-              <p class="eyebrow">LIVE ACTIVITY</p>
-              <h2>Events and actions</h2>
+              <p class="eyebrow">LIVE EVENT &amp; AIRCRAFT EFFECTS</p>
+              <h2>Viewer events and system actions</h2>
             </div>
             <button id="repair" class="secondary-button" type="button">
               Repair 2 levels
@@ -172,7 +192,8 @@
       <p class="compatibility-note">
         X-Plane 12 only. Designed for the Zibo 737 and LevelUP 737 using
         X-Plane's standard failure datarefs; verify effects with your aircraft
-        version. Not compatible with Microsoft Flight Simulator 2020 or 2024.
+        version. Failures are simulated in the game and are not for real-world
+        flight. Not compatible with Microsoft Flight Simulator 2020 or 2024.
       </p>
       <footer>
         Dashboard is available on this computer only. Keep your Twitch token

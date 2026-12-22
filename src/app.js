@@ -5,6 +5,7 @@ const path = require("path");
 const express = require("express");
 const tmi = require("tmi.js");
 const ErrorManager = require("./error-manager");
+const { severityForEvent } = require("./event-severity");
 
 const appDirectory = process.pkg
   ? path.dirname(process.execPath)
@@ -92,6 +93,8 @@ let oauthState = null;
 let oauthStateExpiresAt = 0;
 let tokenRefreshTimer = null;
 let lastXplaneHeartbeat = 0;
+let lastXplaneTelemetry = 0;
+let xplaneSystems = null;
 let nextEventId = 1;
 let nextActionId = 1;
 const events = [];
@@ -167,6 +170,13 @@ const FAILURE_TIERS = {
     },
   ],
 };
+
+const XPLANE_SYSTEMS = [
+  { id: "engine1", label: "ENGINE 1" },
+  { id: "engine2", label: "ENGINE 2" },
+  { id: "generator", label: "GENERATOR" },
+  { id: "vacuum", label: "VACUUM / INSTRUMENTS" },
+];
 
 function chooseFailure(currentSeverity) {
   let tier = FAILURE_TIERS.severe;
@@ -442,10 +452,14 @@ function connectTwitch() {
   });
   client.on("cheer", (channel, userstate) => {
     const bits = Number.parseInt(userstate.bits || "0", 10);
-    const perSeverity = config.behavior.bits_per_severity || 100;
+    const configuredBitUnit = Number(config.behavior.bits_per_severity);
+    const perSeverity =
+      Number.isFinite(configuredBitUnit) && configuredBitUnit > 0
+        ? configuredBitUnit
+        : 100;
     applyFailure(
       `Cheer: ${userstate["display-name"] || "viewer"} (${bits} bits)`,
-      Math.max(1, Math.ceil(bits / perSeverity)),
+      severityForEvent(bits, perSeverity),
     );
   });
   client.on("subscription", (channel, username) => {
@@ -464,6 +478,16 @@ function connectTwitch() {
     applyFailure(`Anonymous gift to ${recipient}`, 3);
     logger.log(
       `[Twitch] An anonymous viewer gifted a subscription to ${recipient}.`,
+    );
+  });
+  client.on("raided", (channel, username, viewers) => {
+    const parsedViewers = Number.parseInt(viewers, 10);
+    const raidViewers = Number.isFinite(parsedViewers)
+      ? Math.max(0, parsedViewers)
+      : 0;
+    applyFailure(
+      `Raid: ${username} (${raidViewers} viewers)`,
+      severityForEvent(raidViewers, 10),
     );
   });
   client.on("message", (channel, userstate, message, self) => {
@@ -520,6 +544,7 @@ app.use((request, response, next) => {
 app.use(express.static(publicDirectory));
 
 function getStatus() {
+  const telemetryFresh = Date.now() - lastXplaneTelemetry < 6000;
   return {
     enabled,
     configured: Boolean(
@@ -538,6 +563,24 @@ function getStatus() {
     twitchStatus,
     xplaneConnected: Date.now() - lastXplaneHeartbeat < 6000,
     panelConnected: Date.now() - lastXplaneHeartbeat < 6000,
+    systems: XPLANE_SYSTEMS.map((system) => {
+      const value = telemetryFresh && xplaneSystems
+        ? xplaneSystems[system.id]
+        : null;
+      return {
+        id: system.id,
+        label: system.label,
+        value,
+        status:
+          value === null
+            ? "NO DATA"
+            : value === 6
+              ? "FAILED"
+              : value === 0
+                ? "OPERATIONAL"
+                : `FAILURE ${value}`,
+      };
+    }),
     severity: state.severity,
     events,
     errors: errorManager.list(),
@@ -649,6 +692,29 @@ app.get("/xplane/status", (request, response) => {
     );
   }
   response.type("text/plain").send(lines.join("\n"));
+});
+
+app.post("/api/xplane/telemetry", (request, response) => {
+  const systems = request.body && request.body.systems;
+  const validSystems =
+    systems &&
+    typeof systems === "object" &&
+    !Array.isArray(systems) &&
+    XPLANE_SYSTEMS.every((system) =>
+      Number.isFinite(systems[system.id]),
+    );
+  if (!validSystems) {
+    response.status(400).json({
+      error: "Telemetry must include numeric engine, generator, and vacuum system readings.",
+    });
+    return;
+  }
+
+  xplaneSystems = Object.fromEntries(
+    XPLANE_SYSTEMS.map((system) => [system.id, systems[system.id]]),
+  );
+  lastXplaneTelemetry = Date.now();
+  response.sendStatus(204);
 });
 
 app.post("/api/toggle", (request, response) => {
@@ -798,8 +864,12 @@ if (webhookConfig.enable_streamlabs) {
       return;
     }
     errorManager.resolve("streamlabs-payload");
-    const increment = Math.max(1, Math.round(amount / 2));
-    applyFailure("Streamlabs donation", increment);
+    const donor = payload.from || payload.name || "viewer";
+    const currency = payload.currency || "USD";
+    applyFailure(
+      `Streamlabs donation: ${donor} (${amount} ${currency})`,
+      severityForEvent(amount, 2),
+    );
     response.sendStatus(200);
   });
 }
@@ -818,7 +888,12 @@ if (webhookConfig.enable_streamelements) {
         return;
       }
       errorManager.resolve("streamelements-payload");
-      applyFailure("StreamElements tip", Math.max(1, Math.round(amount / 2)));
+      const donor = payload.data.username || payload.data.displayName || "viewer";
+      const currency = payload.data.currency || "USD";
+      applyFailure(
+        `StreamElements tip: ${donor} (${amount} ${currency})`,
+        severityForEvent(amount, 2),
+      );
     } else {
       errorManager.resolve("streamelements-payload");
     }

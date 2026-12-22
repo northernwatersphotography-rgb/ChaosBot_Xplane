@@ -186,6 +186,47 @@ body {
 .activity-panel {
   padding: 21px 24px;
 }
+.systems-panel {
+  padding: 21px 24px;
+  margin-bottom: 14px;
+}
+.systems-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.system-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 15px;
+  background: #0d1620;
+}
+.system-readout strong {
+  color: var(--accent);
+  font: 600 18px "DM Mono", monospace;
+}
+.system-readout[data-status="FAILED"] strong {
+  color: var(--red);
+}
+.system-readout[data-status^="FAILURE"] strong {
+  color: var(--amber);
+}
+.system-readout[data-status="NO DATA"] strong,
+.system-value,
+.systems-note {
+  color: var(--muted);
+}
+.system-value {
+  font: 11px "DM Mono", monospace;
+}
+.systems-note {
+  margin: 12px 0 0;
+  font-size: 11px;
+}
 .activity-heading {
   display: flex;
   align-items: center;
@@ -400,6 +441,9 @@ footer a {
   }
   .status-grid {
     grid-template-columns: 1fr;
+  }
+  .systems-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .metric {
     min-height: 92px;

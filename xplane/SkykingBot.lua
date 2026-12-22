@@ -62,6 +62,21 @@ local function post_json(endpoint, body)
   return status
 end
 
+local function send_system_telemetry()
+  if not ok_http or not ok_ltn12 then
+    return
+  end
+
+  local body = string.format(
+    '{"systems":{"engine1":%s,"engine2":%s,"generator":%s,"vacuum":%s}}',
+    tostring(skyking_rel_engfai0),
+    tostring(skyking_rel_engfai1),
+    tostring(skyking_rel_genera0),
+    tostring(skyking_rel_vacuum)
+  )
+  post_json("/api/xplane/telemetry", body)
+end
+
 local pending_results = {}
 
 local function json_string(value)
@@ -293,6 +308,7 @@ function skyking_toggle_window()
 end
 
 function update_panel()
+  send_system_telemetry()
   refresh_status()
   send_pending_results()
 end
@@ -315,4 +331,5 @@ add_macro(
 )
 
 refresh_status()
+send_system_telemetry()
 logMsg("SkykingBot panel loaded. Use the FlyWithLua macro or command to show or hide it.")

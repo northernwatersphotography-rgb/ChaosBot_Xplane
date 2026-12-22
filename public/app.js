@@ -51,6 +51,27 @@ function renderEvents(events) {
   }
 }
 
+function renderSystems(systems = []) {
+  const list = document.querySelector("#systems");
+  list.replaceChildren();
+  for (const system of systems) {
+    const readout = document.createElement("article");
+    readout.className = "system-readout";
+    readout.dataset.status = system.status;
+    const label = document.createElement("span");
+    label.className = "metric-label";
+    label.textContent = system.label;
+    const status = document.createElement("strong");
+    status.textContent = system.status;
+    const value = document.createElement("span");
+    value.className = "system-value";
+    value.textContent =
+      system.value === null ? "DATAREF --" : `DATAREF ${system.value}`;
+    readout.append(label, status, value);
+    list.append(readout);
+  }
+}
+
 function renderErrors(errors = []) {
   activeErrors = errors;
   const list = document.querySelector("#error-list");
@@ -121,6 +142,7 @@ function render(status) {
     ? "FlyWithLua panel connected"
     : "FlyWithLua panel not detected";
   document.querySelector("#severity").textContent = String(status.severity);
+  renderSystems(status.systems);
   renderEvents(status.events);
 }
 
