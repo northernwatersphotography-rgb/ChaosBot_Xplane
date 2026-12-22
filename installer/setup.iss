@@ -1,5 +1,5 @@
 #define MyAppName "SkykingBot for X-Plane 12"
-#define MyAppVersion "2.0.7"
+#define MyAppVersion "2.0.8"
 #define MyAppExeName "SkykingBot.exe"
 
 [Setup]

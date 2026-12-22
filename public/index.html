@@ -23,8 +23,8 @@
         <a
           class="secondary-button"
           href="/auth/twitch"
-          aria-label="Authorize the Twitch bot account skykingbot_"
-          >Authorize Twitch account skykingbot_</a
+          aria-label="Authorize the selected Twitch bot account"
+          >Authorize Twitch bot account</a
         >
       </nav>
 
@@ -73,14 +73,20 @@
           <button class="primary-button" type="submit">Save app settings</button>
           <p id="setup-error" class="error" role="alert"></p>
         </form>
+        <p class="muted">
+          Sign in to Twitch as the account you want to use as the bot:
+          <a href="https://www.twitch.tv/login" target="_blank" rel="noreferrer"
+            >Twitch sign-in</a
+          >. Then authorize that account below.
+        </p>
         <a id="authorize-twitch" class="primary-button" href="/auth/twitch" hidden>
-          Authorize skykingbot_ on Twitch
+          Open Twitch and authorize bot account
         </a>
         <div class="setup-steps">
           <h3>2. Approve Twitch permissions</h3>
           <p class="muted">
             After saving the app settings, select the button above. Sign in to
-            the Twitch account <code>skykingbot_</code> and approve
+            the Twitch account you selected and approve
             <code>chat:read</code> and <code>chat:edit</code>. Twitch returns
             authorization to this computer automatically; no OAuth code or
             token needs to be copied or pasted. Your Twitch password is never

@@ -7,7 +7,6 @@ const twitchChat = require("./twitch-chat-client");
 const ErrorManager = require("./error-manager");
 const { severityForEvent } = require("./event-severity");
 
-const EXPECTED_TWITCH_BOT_USERNAME = "skykingbot_";
 const appDirectory = process.pkg
   ? path.dirname(process.execPath)
   : path.resolve(__dirname, "..");
@@ -279,11 +278,6 @@ async function validateTwitchToken(accessToken) {
     !Array.isArray(validation.scopes)
   ) {
     throw new Error("The Twitch token does not match the configured application.");
-  }
-  if (validation.login.toLowerCase() !== EXPECTED_TWITCH_BOT_USERNAME) {
-    throw new Error(
-      `Sign in with the Twitch bot account "${EXPECTED_TWITCH_BOT_USERNAME}" to authorize SkykingBot.`,
-    );
   }
   const missingScopes = requiredTwitchScopes.filter(
     (scope) => !validation.scopes.includes(scope),
@@ -558,7 +552,7 @@ app.use(express.static(publicDirectory));
 function hasTwitchAuthorization() {
   return Boolean(
     typeof config.twitch.username === "string" &&
-      config.twitch.username.toLowerCase() === EXPECTED_TWITCH_BOT_USERNAME &&
+      config.twitch.username &&
       config.twitch.channel &&
       config.twitch.access_token &&
       config.twitch.refresh_token &&
