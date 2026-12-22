@@ -79,6 +79,34 @@ test("Twitch IRC messages emit cheer, chat, subscription, gift, raid, and keepal
   );
 });
 
+test("authentication failures stop reconnects and report the server notice", () => {
+  const client = new Client({
+    identity: { username: "bot", password: "oauth:test-token" },
+    channels: ["#channel"],
+  });
+  let closeCall;
+  let reason;
+  client.socket = {
+    close: (...args) => {
+      closeCall = args;
+    },
+  };
+  client.shouldReconnect = true;
+  client.connected = true;
+  client.on("disconnected", (message) => {
+    reason = message;
+  });
+
+  client._handleLine(
+    ":tmi.twitch.tv NOTICE * :Login authentication failed",
+  );
+
+  assert.equal(client.shouldReconnect, false);
+  assert.equal(client.connected, false);
+  assert.equal(reason, "Login authentication failed");
+  assert.deepEqual(closeCall, [4001, "Twitch authentication failed."]);
+});
+
 test("WebSocket client authenticates, joins chat, responds to PING, and disconnects", async (t) => {
   const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
   await new Promise((resolve) => server.once("listening", resolve));

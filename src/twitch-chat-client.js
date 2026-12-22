@@ -207,6 +207,10 @@ class TwitchChatClient extends EventEmitter {
       return;
     }
     if (command === "NOTICE" && /authentication failed|formatted auth/i.test(params.at(-1) || "")) {
+      const reason = params.at(-1) || "Twitch authentication failed.";
+      this.shouldReconnect = false;
+      this.connected = false;
+      this.emit("disconnected", reason);
       if (this.socket) this.socket.close(4001, "Twitch authentication failed.");
       return;
     }
