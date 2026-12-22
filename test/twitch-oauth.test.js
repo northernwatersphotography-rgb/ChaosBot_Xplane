@@ -59,7 +59,12 @@ global.fetch = async (input, options = {}) => {
 	  });
 	}
 	const code = parameters.get("code");
-	const accessToken = code === "missing-scope" ? "test-access-bad-scope" : "test-access";
+	const accessToken =
+		code === "missing-scope"
+		  ? "test-access-bad-scope"
+		  : code === "wrong-account"
+			? "test-access-wrong-account"
+			: "test-access";
 	return Response.json({
 	  access_token: accessToken,
 	  refresh_token: "test-refresh",
@@ -70,7 +75,7 @@ global.fetch = async (input, options = {}) => {
 	const accessToken = options.headers.Authorization.slice("OAuth ".length);
 	return Response.json({
 	  client_id: "test-client",
-	  login: "testbot",
+	  login: accessToken.endsWith("wrong-account") ? "differentbot" : "skykingbot_",
 		  scopes: accessToken.endsWith("bad-scope") ? ["chat:read"] : ["chat:read", "chat:edit"],
 		});
 	  }
@@ -200,12 +205,28 @@ test("Twitch events, donations, raids, telemetry, and OAuth behave correctly", {
   assert.equal(rejectedCallback.status, 302);
   assert.equal((await getStatus()).configured, false);
 
+  const wrongAccountState = await startAuthorization();
+  const wrongAccountCallback = await fetch(`${dashboardUrl}/auth/twitch/callback?state=${wrongAccountState}&code=wrong-account`, { redirect: "manual" });
+  assert.equal(wrongAccountCallback.status, 302);
+  status = await getStatus();
+  assert.equal(status.configured, false);
+  assert.match(
+	status.errors.find((error) => error.code === "twitch-authorization").message,
+	/skykingbot_/,
+  );
+  const wrongAccountActivation = await fetch(`${dashboardUrl}/api/toggle`, {
+	method: "POST",
+	headers: { "Content-Type": "application/json" },
+	body: JSON.stringify({ enabled: true }),
+  });
+  assert.equal(wrongAccountActivation.status, 409);
+
   const validState = await startAuthorization();
   const acceptedCallback = await fetch(`${dashboardUrl}/auth/twitch/callback?state=${validState}&code=test-code`, { redirect: "manual" });
   assert.equal(acceptedCallback.status, 302);
   status = await waitForStatus((current) => current.twitchStatus === "Connected", child);
   assert.equal(status.configured, true);
-  assert.equal(status.authorizedUser, "testbot");
+  assert.equal(status.authorizedUser, "skykingbot_");
   assert.equal(status.errors.some((error) => error.code === "twitch-setup"), false);
 
   const activation = await fetch(`${dashboardUrl}/api/toggle`, {
