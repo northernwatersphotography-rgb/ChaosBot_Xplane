@@ -1,5 +1,5 @@
 #define MyAppName "SkykingBot for X-Plane 12"
-#define MyAppVersion "2.0.5"
+#define MyAppVersion "2.0.6"
 #define MyAppExeName "SkykingBot.exe"
 
 [Setup]
@@ -31,6 +31,7 @@ Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--open-dashboard"; Description: "Start the bot and open its dashboard"; Flags: postinstall nowait skipifsilent
+Filename: "https://www.twitch.tv/login"; Description: "Open Twitch sign-in to log into the bot account"; Flags: postinstall shellexec skipifsilent
 
 [Code]
 var
