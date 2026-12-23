@@ -141,6 +141,12 @@ function render(status) {
   document.querySelector("#xplane-detail").textContent = status.panelConnected
     ? "FlyWithLua panel connected"
     : "FlyWithLua panel not detected";
+  document.querySelector("#streamlabs-status").textContent =
+    status.streamlabsChatbotConnected ? "Connected" : "Not detected";
+  document.querySelector("#streamlabs-detail").textContent =
+    status.streamlabsChatbotConnected
+      ? "Streamlabs Chatbot script is active"
+      : "Enable the SkykingBot bridge script";
   document.querySelector("#severity").textContent = String(status.severity);
   renderSystems(status.systems);
   renderEvents(status.events);

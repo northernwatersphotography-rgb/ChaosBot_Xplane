@@ -102,6 +102,17 @@
             authorization is required. Wait for the dashboard to show the
             FlyWithLua panel as connected before activating the bot.
           </p>
+          <h3>4. Connect Streamlabs Chatbot (optional)</h3>
+          <p class="muted">
+            If you selected a Streamlabs Chatbot Scripts folder during
+            installation, enable <code>SkykingBot Streamlabs Bridge</code> in
+            its Scripts tab. Otherwise, copy the installed
+            <code>streamlabs\SkykingBot</code> folder into the Chatbot Scripts
+            folder and sign Streamlabs Chatbot in as <code>SkyKingBot_</code>.
+            The bridge forwards follows, tips/donations, and hosts; Twitch
+            handles subscriptions, gifts, bits, and raids. No inbound firewall
+            exception is needed.
+          </p>
         </div>
         <p id="authorization-status" class="muted" role="status" aria-live="polite">
           Twitch tokens are refreshed automatically. If Twitch revokes access,
@@ -151,6 +162,12 @@
             ><strong id="xplane-status">—</strong
             ><span id="xplane-detail" class="muted"
               >FlyWithLua panel status</span
+          ></article>
+          <article class="panel metric">
+            <span class="metric-label">STREAMLABS CHATBOT</span
+            ><strong id="streamlabs-status">—</strong
+            ><span id="streamlabs-detail" class="muted"
+              >Local script bridge status</span
             >
           </article>
           <article class="panel metric">

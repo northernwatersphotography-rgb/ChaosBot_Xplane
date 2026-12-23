@@ -39,6 +39,12 @@ With X-Plane 12 and FlyWithLua running, the dashboard displays live readouts for
 
 When the bot is activated, cheers, subscriptions, resubscriptions, gifted subscriptions, anonymous gifts, and incoming Twitch raids can trigger a random virtual failure. Cheers scale by `behavior.bits_per_severity` (100 bits by default); subscriptions and gifts have fixed severity; raids scale by 10 viewers per severity. As severity increases, the random failure pool progresses from vacuum/generator issues to engine and electrical failures. One event can add at most 20 severity. These effects apply only inside X-Plane; this is a flight simulation feature, not for real-world aircraft.
 
+### Streamlabs Chatbot bridge
+
+The installer always places the `streamlabs\SkykingBot` bridge folder in the SkykingBot installation directory and can optionally copy it into the Streamlabs Chatbot **Scripts** folder you select. In Streamlabs Chatbot, log in to Twitch as `SkyKingBot_`, authorize the same account in the SkykingBot dashboard for a consistent bot identity, then enable **SkykingBot Streamlabs Bridge** under Scripts. If you skip the installer folder selection, copy `streamlabs\SkykingBot` from the SkykingBot installation directory into Streamlabs Chatbot's Scripts folder and reload scripts.
+
+The bridge sends follows, tips/donations, and hosts to SkykingBot. Twitch's existing connection continues to handle subscriptions, gift subscriptions, bits, and raids so those events are not duplicated. The dashboard reports whether the local Chatbot script is connected. SkykingBot listens only on `127.0.0.1`; no inbound firewall rule or firewall exception is needed. The Streamlabs Chatbot bridge and Twitch connection must be running, and SkykingBot must be activated, for viewer events to affect the simulated aircraft.
+
 Donation webhooks are optional and off by default. Enable `webhook.enable_streamlabs` or `webhook.enable_streamelements` in the local `config.json` to use the corresponding `/webhook/streamlabs` or `/webhook/streamelements` endpoint. Donations scale by $2 per severity. Keep webhook secrets private and use a local relay for providers that cannot reach the computer's loopback-only dashboard.
 
 Active issues remain visible in the dashboard until corrected. The error window then allows you to close it. Use **Copy log.txt** to copy diagnostic details for a report. The dashboard listens on this computer only.

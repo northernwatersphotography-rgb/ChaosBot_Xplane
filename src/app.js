@@ -94,6 +94,7 @@ let oauthStateExpiresAt = 0;
 let tokenRefreshTimer = null;
 let lastXplaneHeartbeat = 0;
 let lastXplaneTelemetry = 0;
+let lastStreamlabsChatbotHeartbeat = 0;
 let xplaneSystems = null;
 let nextEventId = 1;
 let nextActionId = 1;
@@ -574,6 +575,8 @@ function getStatus() {
     twitchStatus,
     xplaneConnected: Date.now() - lastXplaneHeartbeat < 6000,
     panelConnected: Date.now() - lastXplaneHeartbeat < 6000,
+    streamlabsChatbotConnected:
+      Date.now() - lastStreamlabsChatbotHeartbeat < 45000,
     systems: XPLANE_SYSTEMS.map((system) => {
       const value = telemetryFresh && xplaneSystems
         ? xplaneSystems[system.id]
@@ -726,6 +729,69 @@ app.post("/api/xplane/telemetry", (request, response) => {
   );
   lastXplaneTelemetry = Date.now();
   response.sendStatus(204);
+});
+
+app.post("/api/integrations/streamlabs", (request, response) => {
+  const payload = request.body;
+  if (!payload || typeof payload.type !== "string") {
+    response.status(400).json({ error: "A Streamlabs event type is required." });
+    return;
+  }
+
+  if (payload.type === "heartbeat") {
+    lastStreamlabsChatbotHeartbeat = Date.now();
+    response.sendStatus(204);
+    return;
+  }
+
+  const username =
+    typeof payload.username === "string" && payload.username.trim()
+      ? payload.username.trim().slice(0, 100)
+      : "viewer";
+  switch (payload.type) {
+    case "follow":
+      applyFailure(`Streamlabs follow: ${username}`, 1);
+      break;
+    case "donation": {
+      const amount = Number(payload.amount);
+      if (!Number.isFinite(amount) || amount < 0) {
+        response.status(400).json({
+          error: "A Streamlabs donation must have a non-negative amount.",
+        });
+        return;
+      }
+      const currency =
+        typeof payload.currency === "string" && payload.currency.trim()
+          ? payload.currency.trim().slice(0, 12)
+          : "USD";
+      applyFailure(
+        `Streamlabs donation: ${username} (${amount} ${currency})`,
+        severityForEvent(amount, 2),
+      );
+      break;
+    }
+    case "host": {
+      const viewers = Number(payload.viewers || 0);
+      if (!Number.isInteger(viewers) || viewers < 0) {
+        response.status(400).json({
+          error: "A Streamlabs host must have a non-negative whole viewer count.",
+        });
+        return;
+      }
+      applyFailure(
+        `Streamlabs host: ${username} (${viewers} viewers)`,
+        severityForEvent(viewers, 10),
+      );
+      break;
+    }
+    default:
+      response.status(400).json({
+        error: "Unsupported Streamlabs event type.",
+      });
+      return;
+  }
+
+  response.json(getStatus());
 });
 
 app.post("/api/toggle", (request, response) => {

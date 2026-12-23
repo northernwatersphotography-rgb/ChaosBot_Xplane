@@ -172,6 +172,7 @@ test("Twitch events, donations, raids, telemetry, and OAuth behave correctly", {
   };
 
   await startBot();
+  assert.equal((await getStatus()).streamlabsChatbotConnected, false);
   const setupPage = await fetch(`${dashboardUrl}/`);
   assert.equal(setupPage.status, 200);
   assert.match(await setupPage.text(), /href="https:\/\/www\.twitch\.tv\/login"/);
@@ -224,6 +225,17 @@ test("Twitch events, donations, raids, telemetry, and OAuth behave correctly", {
   });
   assert.equal(activation.status, 200);
 
+  const streamlabsHeartbeat = await fetch(
+    `${dashboardUrl}/api/integrations/streamlabs`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "heartbeat" }),
+    },
+  );
+  assert.equal(streamlabsHeartbeat.status, 204);
+  assert.equal((await getStatus()).streamlabsChatbotConnected, true);
+
   const initialSeverity = (await getStatus()).severity;
   const emitTwitchEvent = async (event, arguments_) => {
 	const response = await fetch(`http://127.0.0.1:${controlPort}`, {
@@ -266,6 +278,52 @@ test("Twitch events, donations, raids, telemetry, and OAuth behave correctly", {
   assert.match(raidEvent.source, /raidcaptain \(25 viewers\)/);
   assert.equal(status.severity, initialSeverity + 17);
 
+  const sendStreamlabsEvent = async (payload) =>
+    fetch(`${dashboardUrl}/api/integrations/streamlabs`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  const streamlabsFollow = await sendStreamlabsEvent({
+    type: "follow",
+    username: "newviewer",
+  });
+  assert.equal(streamlabsFollow.status, 200);
+  const streamlabsTip = await sendStreamlabsEvent({
+    type: "donation",
+    username: "tipper",
+    amount: 4,
+    currency: "USD",
+  });
+  assert.equal(streamlabsTip.status, 200);
+  const streamlabsHost = await sendStreamlabsEvent({
+    type: "host",
+    username: "hostviewer",
+    viewers: 25,
+  });
+  assert.equal(streamlabsHost.status, 200);
+  status = await getStatus();
+  for (const prefix of [
+    "Streamlabs follow:",
+    "Streamlabs donation:",
+    "Streamlabs host:",
+  ]) {
+    const event = status.events.find((current) => current.source.startsWith(prefix));
+    assert.ok(event, `Expected a ${prefix} event to be recorded.`);
+    assert.ok(event.failureId, `Expected ${prefix} to trigger an X-Plane failure.`);
+  }
+  assert.equal(status.severity, initialSeverity + 23);
+
+  const invalidStreamlabsTip = await sendStreamlabsEvent({
+    type: "donation",
+    amount: "not-a-number",
+  });
+  assert.equal(invalidStreamlabsTip.status, 400);
+  const unsupportedStreamlabsEvent = await sendStreamlabsEvent({
+    type: "unknown-viewer-event",
+  });
+  assert.equal(unsupportedStreamlabsEvent.status, 400);
+
   const streamlabsDonation = await fetch(`${dashboardUrl}/webhook/streamlabs?token=test-webhook-secret`, {
 	method: "POST",
 	headers: { "Content-Type": "application/json" },
@@ -279,7 +337,7 @@ test("Twitch events, donations, raids, telemetry, and OAuth behave correctly", {
   const donationEvent = status.events.find((event) => event.source.includes("Streamlabs donation:"));
   assert.match(donationEvent.source, /generousviewer \(4 USD\)/);
   assert.ok(donationEvent.failureId);
-  assert.equal(status.severity, initialSeverity + 19);
+  assert.equal(status.severity, initialSeverity + 25);
 
   const streamElementsDonation = await fetch(`${dashboardUrl}/webhook/streamelements`, {
 	method: "POST",
@@ -297,7 +355,7 @@ test("Twitch events, donations, raids, telemetry, and OAuth behave correctly", {
   const tipEvent = status.events.find((event) => event.source.includes("StreamElements tip:"));
   assert.match(tipEvent.source, /tipviewer \(6 USD\)/);
   assert.ok(tipEvent.failureId);
-  assert.equal(status.severity, initialSeverity + 22);
+  assert.equal(status.severity, initialSeverity + 28);
 
   const telemetry = await fetch(`${dashboardUrl}/api/xplane/telemetry`, {
 	method: "POST",
